@@ -45,6 +45,7 @@
     <button class="mini" id="storybtn" aria-label="Story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C6 4.5 9 4.5 12 6.5c3-2 6-2 8-1v13c-2-1-5-1-8 1-3-2-6-2-8-1z"/><path d="M12 6.5v13"/></svg><span>Story</span></button>
     <div class="dots" id="dots"></div>
     <button class="mini" id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span id="clearlbl">Clear</span></button>
+    <button class="mini" id="gbtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.7 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg><span>Game</span><span id="gbtnstars" class="gstars"></span></button>
   </div>
 
   <div class="tray">
@@ -80,6 +81,27 @@
     <img id="shot" alt="Your coloured page">
     <p>Press and hold the picture, then tap <b>Save to Photos</b>.</p>
     <button class="big" id="shotclose">Back to colouring</button>
+  </div>
+</div>
+
+<!-- games -->
+<div class="overlay gameov" id="game" hidden role="dialog" aria-label="Mini-game">
+  <div class="ghud">
+    <button class="round" id="gx" aria-label="Close game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="gtitle" id="gtitle"></div>
+    <div class="gscore" id="gscore"></div>
+  </div>
+  <div id="gwrap">
+    <canvas id="gcv"></canvas>
+    <div class="gres" id="gres" hidden>
+      <div class="card">
+        <div class="gstarsbig" id="gstars"></div>
+        <h2 id="gline">Well done!</h2>
+        <p id="gbest"></p>
+        <button class="big" id="gagain">Play again</button>
+        <button class="gback" id="gback">Back to colouring</button>
+      </div>
+    </div>
   </div>
 </div>
 
