@@ -15,3 +15,9 @@ export function applyView(): void {
   $('#fit').hidden = view.s < 1.05;
 }
 export function resetView(): void { view.s = 1; view.tx = 0; view.ty = 0; applyView(); }
+
+/** Keep the paper filling its space as panels slide in and out. */
+export function watchLayout(): void {
+  if (typeof ResizeObserver === 'undefined') return;
+  new ResizeObserver(() => layout()).observe(vp);
+}

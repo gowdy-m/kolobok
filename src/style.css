@@ -143,3 +143,29 @@ header{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8
 
 /* narrow phones: the sub-bar keeps icons only so five buttons and the dots fit */
 @media (max-width:520px){.subbar{gap:6px}.subbar .mini{padding:0 9px}.subbar .mini span:not(.gstars){display:none}.subbar .mini.warn span{display:inline}.dots{gap:5px}}
+
+/* wide screens: the paper gets the whole left side, tools slide in from the right */
+#side{display:contents}
+#sidetog{display:none}
+@media (min-width:700px){
+  .app{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);column-gap:0;row-gap:8px;padding-inline:max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px))}
+  header{grid-column:1;grid-row:1;padding-right:56px}
+  #vp{grid-column:1;grid-row:2}
+  #side{display:flex;flex-direction:column;gap:12px;grid-column:2;grid-row:1 / span 2;width:min(360px,38vw);margin-left:14px;padding:4px 2px 4px 0;overflow-y:auto;overflow-x:hidden;box-sizing:border-box;scrollbar-width:none;transition:width .32s cubic-bezier(.3,.9,.3,1),margin .32s,opacity .25s}
+  #side::-webkit-scrollbar{display:none}
+  .app.side-closed #side{width:0;margin-left:0;opacity:0;pointer-events:none}
+  #side>*{flex:none;min-width:0}
+  #story{max-width:100%}
+  #sidetog{display:grid;place-items:center;position:absolute;right:max(14px, env(safe-area-inset-right, 0px));top:10px;z-index:8;width:44px;height:44px;border-radius:50%;background:var(--moss);box-shadow:inset 0 0 0 1px var(--moss-2),0 4px 12px rgba(0,0,0,.3)}
+  #sidetog svg{width:22px;height:22px}
+  .app.side-closed #sidetog{background:var(--bread);color:var(--pine)}
+  #side .subbar{flex-wrap:wrap;justify-content:center;order:-1;padding-top:44px}
+  #side .subbar .dots{order:5;flex:1 0 100%;padding:6px 0}
+  #side .tray{padding:12px}
+  #side .row{flex-wrap:wrap}
+  #side .seg{flex:1 0 100%;justify-content:space-between}
+  #side .seg button{flex:1;justify-content:center}
+  #side .opts{flex:1 1 0;flex-wrap:wrap}
+  #side .palette{flex-wrap:wrap;justify-content:center;overflow:visible;padding:6px 0 4px;touch-action:auto}
+  #side .sw{width:clamp(32px,10.5%,40px);height:auto;aspect-ratio:1}
+}
