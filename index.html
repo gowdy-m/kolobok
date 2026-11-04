@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#13221c">
+  <meta name="description" content="Kolobok's Great Escape: a little colouring book for Oksi, from Foxik.">
+  <title>Kolobok's Great Escape</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gluten:wght@500;700&family=Nunito:wght@500;700;800&display=swap">
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="round" id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="titles"><h1 id="ptitle">Kolobok's Great Escape</h1><p id="pcap">A colouring book for Oksi</p></div>
+    <button class="round" id="next" aria-label="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  </header>
+
+  <div id="vp">
+    <div id="stage">
+      <canvas id="paint"></canvas>
+      <canvas id="lines"></canvas>
+      <canvas id="eyes"></canvas>
+      <canvas id="fx"></canvas>
+    </div>
+    <button id="fit" hidden>Zoom out</button>
+  </div>
+
+  <div class="subbar">
+    <button class="mini" id="snd" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sndwave" d="M16.5 8.5a5 5 0 0 1 0 7"/></svg><span id="sndlbl">Sound on</span></button>
+    <div class="dots" id="dots"></div>
+    <button class="mini" id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span id="clearlbl">Clear</span></button>
+  </div>
+
+  <div class="tray">
+    <div class="row">
+      <div class="seg">
+        <button id="tFill" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l7-7 7 7-7 7z"/><path d="M19.5 15s1.8 2.2 1.8 3.4a1.8 1.8 0 0 1-3.6 0c0-1.2 1.8-3.4 1.8-3.4z"/></svg>Fill</button>
+        <button id="tBrush"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-8 8-6-6z"/><path d="M6 12c-2 1-3 3-3 6 3 0 5-1 6-3"/></svg>Brush</button>
+      </div>
+      <div class="opts" id="opts">
+        <span class="hint" id="hint">Tap to fill, swipe to turn</span>
+      </div>
+      <button class="act" id="undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button class="act save" id="save" aria-label="Save picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/></svg></button>
+    </div>
+    <div class="palette" id="pal"></div>
+  </div>
+</div>
+
+<div class="overlay" id="splash">
+  <div class="card">
+    <canvas id="roller" width="300" height="300"></canvas>
+    <h2>Kolobok's Great Escape</h2>
+    <p>A little colouring book for <b>Oksi</b>, about a very round boy who refused to be breakfast.</p>
+    <div class="sign">with love, Foxik</div>
+    <button class="big" id="go">Start colouring</button>
+    <small>Your colouring saves on this phone as you go.</small>
+  </div>
+</div>
+
+<div class="overlay" id="shotbox" hidden>
+  <div class="card">
+    <img id="shot" alt="Your coloured page">
+    <p>Press and hold the picture, then tap <b>Save to Photos</b>.</p>
+    <button class="big" id="shotclose">Back to colouring</button>
+  </div>
+</div>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
