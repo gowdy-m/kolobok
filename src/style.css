@@ -140,3 +140,6 @@ header{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8
 @keyframes gstar{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
 .gback{height:44px;padding:0 20px;border-radius:999px;background:var(--moss);color:var(--milk);font-weight:800;font-size:15px;box-shadow:inset 0 0 0 1px var(--moss-2)}
 @media (prefers-reduced-motion: reduce){.gstarsbig i.on{animation:none}.gres{animation:none}}
+
+/* narrow phones: the sub-bar keeps icons only so five buttons and the dots fit */
+@media (max-width:520px){.subbar{gap:6px}.subbar .mini{padding:0 9px}.subbar .mini span:not(.gstars){display:none}.subbar .mini.warn span{display:inline}.dots{gap:5px}}

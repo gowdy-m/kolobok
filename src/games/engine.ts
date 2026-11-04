@@ -137,7 +137,8 @@ export function openGame(page: number, def: GameDef, onClose: () => void): void 
       cx!.save(); cx!.translate(p.x, p.y); cx!.rotate(p.spin); cx!.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); cx!.restore();
     }
     cx!.globalAlpha = 1;
-    if (t < 3.2 && !ended) { cx!.globalAlpha = Math.min(1, (3.2 - t) * 1.5); label(cx!, def.hint, GW / 2, GH - 22, 18); cx!.globalAlpha = 1; }
+    if (t < 3.2 && !ended) { cx!.globalAlpha = Math.min(1, (3.2 - t) * 1.5); const hintSize = (() => { cx!.font = "700 18px Gluten, 'Comic Sans MS', cursive"; return Math.min(18, (18 * (GW - 30)) / Math.max(1, cx!.measureText(def.hint).width)); })();
+      label(cx!, def.hint, GW / 2, GH - 22, hintSize); cx!.globalAlpha = 1; }
   }
 
   const pt = (e: PointerEvent): [number, number] => {
