@@ -1,6 +1,6 @@
 import { W, H, state, reduceMotion, type Swatch } from '../config';
 import { pctx, tmp, tctx } from '../canvas';
-import { wall } from './lineart';
+import { pick, type Sprite, type Surface } from './layers';
 import { pushUndo, queueSave } from './history';
 import { burst } from '../fx/particles';
 import { tone } from '../audio';
@@ -34,7 +34,7 @@ function styleFor(c: Swatch, bb: Region['bb']): string | CanvasGradient | Canvas
 }
 
 /** If the tap lands on ink, look nearby for paper. */
-export function findSeed(x: number, y: number): [number, number] | null {
+export function findSeed(x: number, y: number, wall: Uint8Array): [number, number] | null {
   if (!wall[y * W + x]) return [x, y];
   for (let r = 1; r <= 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
     const nx = x + dx, ny = y + dy;
@@ -45,7 +45,7 @@ export function findSeed(x: number, y: number): [number, number] | null {
 }
 
 /** Scanline flood fill bounded by ink, then grown 3px under the ink so no white halo shows. */
-export function region(sx: number, sy: number): Region {
+export function region(sx: number, sy: number, wall: Uint8Array): Region {
   const m = new Uint8Array(W * H); const st: number[] = [sx, sy];
   let x0 = sx, x1 = sx, y0 = sy, y1 = sy, count = 0;
   while (st.length) {
@@ -82,21 +82,22 @@ export function maskToTmp(r: Region): void {
   tctx.clearRect(0, 0, W, H); tctx.putImageData(img, x0, y0);
 }
 
-let anim: { raf: number } | null = null;
+let anim: { raf: number; s: Surface } | null = null;
 
 /** Jump an in-flight ripple to its end. */
 export function finishAnim(): void {
   if (!anim) return;
-  cancelAnimationFrame(anim.raf); pctx.drawImage(tmp, 0, 0); anim = null; queueSave();
+  cancelAnimationFrame(anim.raf); anim.s.pctx.drawImage(tmp, 0, 0); anim = null; queueSave();
 }
 
-/** Fill the shape under (x, y) with a ripple that spreads from the finger. */
-export function doFill(px: number, py: number): void {
-  const x = Math.max(0, Math.min(W - 1, Math.round(px))), y = Math.max(0, Math.min(H - 1, Math.round(py)));
-  const seed = findSeed(x, y); if (!seed) return;
+/** Fill the shape under (px, py) with a ripple that spreads from the finger. Returns the sprite it landed on, if any. */
+export function doFill(px: number, py: number): Sprite | null {
+  const hit = pick(px, py), sf = hit.surface;
+  const x = Math.max(0, Math.min(W - 1, Math.round(hit.x))), y = Math.max(0, Math.min(H - 1, Math.round(hit.y)));
+  const seed = findSeed(x, y, sf.wall); if (!seed) return hit.sprite;
   finishAnim();
-  const r = region(seed[0], seed[1]); if (r.count < 12) return;
-  pushUndo();
+  const r = region(seed[0], seed[1], sf.wall); if (r.count < 12) return hit.sprite;
+  pushUndo(sf);
   maskToTmp(r);
   tctx.globalCompositeOperation = 'source-in';
   tctx.fillStyle = styleFor(state.color, r.bb);
@@ -105,14 +106,16 @@ export function doFill(px: number, py: number): void {
   const { x0, y0, x1, y1 } = r.bb;
   const far = Math.max(Math.hypot(x - x0, y - y0), Math.hypot(x - x1, y - y0), Math.hypot(x - x0, y - y1), Math.hypot(x - x1, y - y1)) + 4;
   const dur = reduceMotion ? 0 : Math.min(520, 220 + far * 0.5), t0 = performance.now();
-  burst(x, y, r.count > 40000 ? 26 : 16, true);
+  burst(px, py, r.count > 40000 ? 26 : 16, true);
   tone(state.colorIdx, 0.2);
-  if (!dur) { pctx.drawImage(tmp, 0, 0); queueSave(); return; }
-  const a = { raf: 0 }; anim = a;
+  const ctx = sf.pctx;
+  if (!dur) { ctx.drawImage(tmp, 0, 0); queueSave(); return hit.sprite; }
+  const a = { raf: 0, s: sf }; anim = a;
   const step = (now: number) => {
     const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-    pctx.save(); pctx.beginPath(); pctx.arc(x, y, Math.max(1, far * e), 0, Math.PI * 2); pctx.clip(); pctx.drawImage(tmp, 0, 0); pctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.arc(x, y, Math.max(1, far * e), 0, Math.PI * 2); ctx.clip(); ctx.drawImage(tmp, 0, 0); ctx.restore();
     if (k < 1) a.raf = requestAnimationFrame(step); else { anim = null; queueSave(); }
   };
   a.raf = requestAnimationFrame(step);
+  return hit.sprite;
 }

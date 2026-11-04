@@ -7,14 +7,13 @@ function ctx2d(c: HTMLCanvasElement, read = false): CanvasRenderingContext2D {
   return x;
 }
 
-/** Stacked layers: paint (colours) < lines (ink) < eyes (live pupils) < fx (sparkles). */
+/** Stacked layers: paint (colours) < lines (ink) < sprites (characters, added at run time) < fx (sparkles). */
+export const stageEl = $('#stage');
 export const paint = sized($<HTMLCanvasElement>('#paint'));
 export const lines = sized($<HTMLCanvasElement>('#lines'));
-export const eyesC = sized($<HTMLCanvasElement>('#eyes'));
 export const fxc = sized($<HTMLCanvasElement>('#fx'));
 export const pctx = ctx2d(paint, true);
 export const lctx = ctx2d(lines, true);
-export const ectx = ctx2d(eyesC);
 export const fctx = ctx2d(fxc);
 
 /** Scratch layers: tmp holds region masks / fills, seg holds brush segments. */

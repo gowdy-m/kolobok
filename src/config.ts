@@ -13,7 +13,7 @@ export type Swatch = (typeof COLORS)[number];
 
 export const BRUSH_SIZES = [10, 22, 44] as const;
 
-export type Tool = 'fill' | 'brush';
+export type Tool = 'fill' | 'brush' | 'play';
 
 export const state = {
   cur: 0,

@@ -40,3 +40,12 @@ export function swoosh(): void {
   const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
   src.connect(bp); bp.connect(g); g.connect(ac.destination); src.start(t);
 }
+
+/** A short burbling "voice": a few quick blips around a pitch, as if the character said something. */
+export function talk(pitch: number, syllables = 4): void {
+  if (!state.soundOn || !ac) return;
+  for (let i = 0; i < syllables; i++) {
+    const f = pitch * (1 + 0.28 * Math.sin(i * 2.1 + pitch) + (i === syllables - 1 ? -0.12 : 0));
+    window.setTimeout(() => tone(0, 0.09, f), i * 85);
+  }
+}

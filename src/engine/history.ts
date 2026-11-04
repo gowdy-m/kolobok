@@ -1,37 +1,41 @@
-import { W, H, state } from '../config';
-import { paint, pctx } from '../canvas';
+import { state } from '../config';
 import { store } from '../storage';
+import { bg, surfaces, type Surface } from './layers';
 
 const MAX_UNDO = 8;
-let stack: ImageData[] = [];
+interface Snap { s: Surface; data: ImageData }
+let stack: Snap[][] = [];
 let listener: (canUndo: boolean) => void = () => {};
 let saveTimer = 0;
 
 export const onUndoChange = (fn: (canUndo: boolean) => void) => { listener = fn; };
-export const pageKey = (n: number) => `kolobok-page-${n}`;
+export const pageKey = (n: number, id = 'bg') => (id === 'bg' ? `kolobok-page-${n}` : `kolobok-page-${n}-${id}`);
 
-export function pushUndo(): void {
-  stack.push(pctx.getImageData(0, 0, W, H));
+const snap = (s: Surface): Snap => ({ s, data: s.pctx.getImageData(0, 0, s.paint.width, s.paint.height) });
+
+/** Remember how one surface (default: the page) looks, so it can be undone. Pass several to undo them together. */
+export function pushUndo(...which: Surface[]): void {
+  stack.push((which.length ? which : [bg]).map(snap));
   if (stack.length > MAX_UNDO) stack.shift();
   listener(true);
 }
 /** Restore the last snapshot. Returns false when there is nothing to undo. */
 export function popUndo(): boolean {
-  const s = stack.pop();
-  if (s) pctx.putImageData(s, 0, 0);
+  const group = stack.pop();
+  if (group) for (const { s, data } of group) { if (surfaces.includes(s)) s.pctx.putImageData(data, 0, 0); }
   listener(stack.length > 0);
-  return !!s;
+  return !!group;
 }
 export function clearUndo(): void { stack = []; listener(false); }
 
-/** Debounced save of the current page's paint layer. */
+function saveAll(n: number): void {
+  for (const s of surfaces) store.set(pageKey(n, s.id), s.paint.toDataURL('image/png'));
+}
+/** Debounced save of the current page's colour layers. */
 export function queueSave(): void {
   window.clearTimeout(saveTimer);
   const n = state.cur;
-  saveTimer = window.setTimeout(() => store.set(pageKey(n), paint.toDataURL('image/png')), 600);
+  saveTimer = window.setTimeout(() => { if (n === state.cur) saveAll(n); }, 600);
 }
-export function saveNow(): void {
-  window.clearTimeout(saveTimer);
-  store.set(pageKey(state.cur), paint.toDataURL('image/png'));
-}
+export function saveNow(): void { window.clearTimeout(saveTimer); saveAll(state.cur); }
 export function cancelPendingSave(): void { window.clearTimeout(saveTimer); }

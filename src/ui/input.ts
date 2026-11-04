@@ -1,15 +1,18 @@
-import { state } from '../config';
+import { state, type Tool } from '../config';
 import { toCanvas } from '../canvas';
 import { pages } from '../art/pages';
 import { doFill } from '../engine/fill';
+import { pick } from '../engine/layers';
 import { beginStroke, strokeTo, endStroke, cancelStroke, isStroking } from '../engine/brush';
 import { lookAt } from '../fx/eyes';
+import { nudgeParallax, poke } from '../fx/anim';
+import { burst } from '../fx/particles';
 import { turnTo } from '../fx/pageTurn';
-import { unlockAudio } from '../audio';
+import { tone, unlockAudio } from '../audio';
 import { applyView, stage, view, vp } from './view';
 
 interface Pt { x: number; y: number }
-interface Action { tool: 'fill' | 'brush'; sx: number; sy: number; px: number; py: number; moved: boolean; t0: number; tilt: number }
+interface Action { tool: Tool; sx: number; sy: number; px: number; py: number; moved: boolean; t0: number; tilt: number }
 interface Gesture { d0: number; s0: number; base: Pt; lx: number; ly: number }
 
 const pts = new Map<number, Pt>();
@@ -58,7 +61,7 @@ export function bindInput(): void {
     unlockAudio();
     try { vp.setPointerCapture(e.pointerId); } catch { /* ok */ }
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    lookAt(e.clientX, e.clientY);
+    lookAt(e.clientX, e.clientY); nudgeParallax(e.clientX, e.clientY);
     if (pts.size === 2) { if (isStroking()) cancelStroke(); act = null; startGesture(); return; }
     if (pts.size > 1 || state.turning) return;
     act = { tool: state.tool, sx: e.clientX, sy: e.clientY, px: e.clientX, py: e.clientY, moved: false, t0: performance.now(), tilt: 0 };
@@ -68,7 +71,7 @@ export function bindInput(): void {
   vp.addEventListener('pointermove', (e) => {
     if (!pts.has(e.pointerId)) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    lookAt(e.clientX, e.clientY);
+    lookAt(e.clientX, e.clientY); nudgeParallax(e.clientX, e.clientY);
     if (gest && pts.size >= 2) { moveGesture(gest); return; }
     if (!act) return;
     if (Math.hypot(e.clientX - act.sx, e.clientY - act.sy) > 10) act.moved = true;
@@ -90,7 +93,13 @@ export function bindInput(): void {
     const a = act; act = null;
     if (!a) return;
     if (a.tool === 'brush') { endStroke(); return; }
-    if (!a.moved && e.type === 'pointerup') { const [x, y] = toCanvas(e.clientX, e.clientY); doFill(x, y); }
+    if (!a.moved && e.type === 'pointerup') {
+      const [x, y] = toCanvas(e.clientX, e.clientY);
+      if (a.tool === 'play') {
+        const hit = pick(x, y);
+        if (hit.sprite) poke(hit.sprite, 'talk'); else { burst(x, y, 10, false); tone(3, 0.08); }
+      } else { const sp = doFill(x, y); if (sp) poke(sp, 'colour'); }
+    }
     else if (a.moved && view.s <= 1.05) releaseSwipe(a, e);
   };
   vp.addEventListener('pointerup', up);

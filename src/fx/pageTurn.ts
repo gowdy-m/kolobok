@@ -1,5 +1,5 @@
 import { W, H, state, reduceMotion } from '../config';
-import { paint, lines, eyesC } from '../canvas';
+import { composePage } from '../engine/layers';
 import { pages } from '../art/pages';
 import { loadPage } from '../engine/book';
 import { finishAnim } from '../engine/fill';
@@ -18,7 +18,7 @@ export function turnTo(n: number, fromAngle = 0): void {
 
   const snap = document.createElement('canvas'); snap.width = W / 2; snap.height = H / 2;
   const sx = snap.getContext('2d')!;
-  sx.drawImage(paint, 0, 0, W / 2, H / 2); sx.drawImage(lines, 0, 0, W / 2, H / 2); sx.drawImage(eyesC, 0, 0, W / 2, H / 2);
+  composePage(sx, 0.5, true);
   const leaf = document.createElement('div'); leaf.className = 'leaf';
   const shade = document.createElement('i');
   shade.style.background = `linear-gradient(${dir > 0 ? 90 : 270}deg, rgba(255,255,255,0) 0%, rgba(30,20,10,.45) 100%)`;

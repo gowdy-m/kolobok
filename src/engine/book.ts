@@ -2,21 +2,31 @@ import { $, W, H, state } from '../config';
 import { pctx } from '../canvas';
 import { pages } from '../art/pages';
 import { store } from '../storage';
-import { renderLines } from './lineart';
+import { renderPage, surfaces, type Surface } from './layers';
 import { finishAnim } from './fill';
 import { clearUndo, pageKey, saveNow, cancelPendingSave } from './history';
 import { resetView, stage } from '../ui/view';
 
-/** Show page n: redraw its ink, restore her saved colours, update the header and dots. */
+function restore(n: number, s: Surface): void {
+  const saved = store.get(pageKey(n, s.id));
+  if (!saved) return;
+  const im = new Image();
+  im.onload = () => {
+    if (state.cur !== n || !surfaces.includes(s)) return;
+    s.pctx.save(); s.pctx.setTransform(1, 0, 0, 1, 0, 0); s.pctx.drawImage(im, 0, 0); s.pctx.restore();
+  };
+  im.src = saved;
+}
+
+/** Show page n: redraw its ink and characters, restore her saved colours, update the header and dots. */
 export function loadPage(n: number, quiet = false): void {
   finishAnim();
   if (n !== state.cur) saveNow(); else cancelPendingSave();
   state.cur = n; store.set('kolobok-cur', String(n));
-  renderLines(n);
+  renderPage(n);
   pctx.setTransform(1, 0, 0, 1, 0, 0); pctx.globalCompositeOperation = 'source-over';
   pctx.fillStyle = '#fff'; pctx.fillRect(0, 0, W, H);
-  const saved = store.get(pageKey(n));
-  if (saved) { const im = new Image(); im.onload = () => { if (state.cur === n) pctx.drawImage(im, 0, 0); }; im.src = saved; }
+  for (const s of surfaces) restore(n, s);
   clearUndo();
   $('#ptitle').textContent = pages[n].title;
   $('#pcap').textContent = pages[n].cap;

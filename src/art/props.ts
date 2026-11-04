@@ -3,25 +3,8 @@ import type { Ink } from './kit';
 
 export type Mood = 'happy' | 'smug' | 'oops';
 
-/** Where a Kolobok's eyes are, in paper pixels, so the live eye layer can animate pupils there. */
-export interface EyeSpec {
-  cx: number; cy: number; rx: number; ry: number;
-  bdx: number; bdy: number; pr: number;
-  smug: boolean; group: number; ox: number; oy: number;
-}
-
-let sink: EyeSpec[] | null = null;
-let group = 0;
-
-/** Run a page's draw function and collect every Kolobok's eyes instead of inking the pupils. */
-export function collectEyes(draw: () => void): EyeSpec[] {
-  const out: EyeSpec[] = []; sink = out; group = 0;
-  try { draw(); } finally { sink = null; }
-  return out;
-}
-
 export function kolobok(g: Ink, x: number, y: number, r: number, mood: Mood): void {
-  group++;
+  const grp = g.group();
   g.S(g.C(x,y,r));
   // crust marks
   g.L(g.P(`M${x-0.42*r} ${y-0.66*r} q ${0.14*r} ${-0.1*r} ${0.28*r} ${-0.02*r}`),4);
@@ -33,8 +16,8 @@ export function kolobok(g: Ink, x: number, y: number, r: number, mood: Mood): vo
     g.S(g.E(cx,ey,rx,ry));
     const py = mood === 'smug' ? ey + 0.08*r : ey + 0.03*r;
     const px = cx + (mood === 'oops' ? -0.04*r : 0.03*r);
-    if (sink) sink.push({ cx:cx*SC, cy:ey*SC, rx:rx*SC, ry:ry*SC, bdx:(px-cx)*SC, bdy:(py-ey)*SC, pr:0.085*r*SC, smug: mood==='smug', group, ox:0, oy:0 });
-    else { g.dot(px,py,0.085*r); g.shine(px-0.03*r,py-0.035*r,0.028*r); }
+    const live = g.reg({ cx:cx*SC, cy:ey*SC, rx:rx*SC, ry:ry*SC, bdx:(px-cx)*SC, bdy:(py-ey)*SC, pr:0.085*r*SC, smug: mood==='smug', dot:false }, grp);
+    if (!live){ g.dot(px,py,0.085*r); g.shine(px-0.03*r,py-0.035*r,0.028*r); }
     if (mood === 'smug'){
       const p = new Path2D(); p.moveTo(cx-rx,ey); p.ellipse(cx,ey,rx,ry,0,Math.PI,Math.PI*2); p.closePath(); g.S(p,5);
     }

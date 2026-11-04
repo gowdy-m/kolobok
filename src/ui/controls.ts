@@ -1,8 +1,8 @@
-import { $, COLORS, BRUSH_SIZES, H, W, state } from '../config';
-import { paint, lines, eyesC, pctx } from '../canvas';
+import { $, COLORS, BRUSH_SIZES, H, W, state, type Tool } from '../config';
 import { pages } from '../art/pages';
 import { store } from '../storage';
 import { finishAnim } from '../engine/fill';
+import { composePage, resetSurface, surfaces } from '../engine/layers';
 import { onUndoChange, popUndo, pushUndo, queueSave } from '../engine/history';
 import { turnTo } from '../fx/pageTurn';
 import { burst } from '../fx/particles';
@@ -37,8 +37,9 @@ function buildPalette(): void {
 
 function renderOpts(): void {
   const opts = $('#opts'); opts.innerHTML = '';
-  if (state.tool === 'fill') {
-    const s = document.createElement('span'); s.className = 'hint'; s.textContent = 'Tap to fill, swipe to turn';
+  if (state.tool !== 'brush') {
+    const s = document.createElement('span'); s.className = 'hint';
+    s.textContent = state.tool === 'fill' ? 'Tap to fill' : 'Tap a character';
     opts.appendChild(s); return;
   }
   BRUSH_SIZES.forEach((_, i) => {
@@ -54,9 +55,9 @@ function renderOpts(): void {
   opts.appendChild(c);
 }
 
-function setTool(t: 'fill' | 'brush'): void {
+function setTool(t: Tool): void {
   state.tool = t;
-  $('#tFill').classList.toggle('on', t === 'fill'); $('#tBrush').classList.toggle('on', t === 'brush');
+  $('#tFill').classList.toggle('on', t === 'fill'); $('#tBrush').classList.toggle('on', t === 'brush'); $('#tPlay').classList.toggle('on', t === 'play');
   renderOpts();
 }
 
@@ -71,7 +72,7 @@ async function exportPicture(): Promise<void> {
   const band = 120, c = document.createElement('canvas'); c.width = W; c.height = H + band;
   const x = c.getContext('2d')!;
   x.fillStyle = '#fff'; x.fillRect(0, 0, W, H + band);
-  x.drawImage(paint, 0, 0); x.drawImage(lines, 0, 0); x.drawImage(eyesC, 0, 0);
+  composePage(x, 1, false);
   x.fillStyle = '#13221c'; x.fillRect(0, H, W, band);
   x.textBaseline = 'middle';
   x.fillStyle = '#f2b947'; x.font = "700 44px Gluten, 'Comic Sans MS', cursive"; x.textAlign = 'left';
@@ -112,6 +113,7 @@ export function bindControls(): void {
   $('#next').onclick = () => { unlockAudio(); turnTo(state.cur + 1); };
   $('#tFill').onclick = () => setTool('fill');
   $('#tBrush').onclick = () => setTool('brush');
+  $('#tPlay').onclick = () => setTool('play');
 
   const undo = $<HTMLButtonElement>('#undo');
   onUndoChange((can) => { undo.disabled = !can; });
@@ -126,7 +128,7 @@ export function bindControls(): void {
       return;
     }
     window.clearTimeout(armed); armed = 0; btn.classList.remove('warn'); lbl.textContent = 'Clear';
-    finishAnim(); pushUndo(); pctx.fillStyle = '#fff'; pctx.fillRect(0, 0, W, H); queueSave();
+    finishAnim(); pushUndo(...surfaces); surfaces.forEach(resetSurface); queueSave();
     toast('Fresh page. Undo brings it back.');
   };
 
