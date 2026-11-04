@@ -10,6 +10,7 @@ import { tone, unlockAudio } from '../audio';
 import { kit } from '../art/kit';
 import { kolobok } from '../art/props';
 import { layout, resetView, stage } from './view';
+import { bindStory } from '../story/panel';
 
 let toastEl: HTMLDivElement | null = null;
 export function toast(msg: string): void {
@@ -102,6 +103,7 @@ function drawSplashKolobok(): void {
 }
 
 export function bindControls(): void {
+  bindStory();
   buildPalette(); renderOpts(); updateSound(); drawSplashKolobok();
 
   const dots = $('#dots');

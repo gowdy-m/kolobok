@@ -6,6 +6,7 @@ import { renderPage, surfaces, type Surface } from './layers';
 import { finishAnim } from './fill';
 import { clearUndo, pageKey, saveNow, cancelPendingSave } from './history';
 import { resetView, stage } from '../ui/view';
+import { onPageLoaded } from '../story/panel';
 
 function restore(n: number, s: Surface): void {
   const saved = store.get(pageKey(n, s.id));
@@ -34,5 +35,6 @@ export function loadPage(n: number, quiet = false): void {
   $<HTMLButtonElement>('#next').disabled = n === pages.length - 1;
   document.querySelectorAll('#dots button').forEach((b, i) => b.classList.toggle('on', i === n));
   resetView();
+  onPageLoaded(n);
   if (!quiet) stage.animate([{ opacity: 0.2, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'ease-out' });
 }
