@@ -8,11 +8,13 @@ import { startAnim } from './fx/anim';
 import { bindInput } from './ui/input';
 import { bindControls } from './ui/controls';
 import { layout } from './ui/view';
+import { initReveal } from './fx/reveal';
 
 state.inside = store.get('kolobok-inside') !== 'off';
 state.soundOn = store.get('kolobok-sound') !== 'off';
 
 bindControls();
+initReveal();
 bindInput();
 layout();
 

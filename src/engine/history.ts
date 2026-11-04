@@ -1,5 +1,6 @@
 import { state } from '../config';
 import { store } from '../storage';
+import { checkProgress } from './progress';
 import { bg, surfaces, type Surface } from './layers';
 
 const MAX_UNDO = 8;
@@ -33,6 +34,7 @@ function saveAll(n: number): void {
 }
 /** Debounced save of the current page's colour layers. */
 export function queueSave(): void {
+  checkProgress();
   window.clearTimeout(saveTimer);
   const n = state.cur;
   saveTimer = window.setTimeout(() => { if (n === state.cur) saveAll(n); }, 600);

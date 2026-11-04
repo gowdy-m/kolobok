@@ -7,6 +7,7 @@ import { finishAnim } from './fill';
 import { clearUndo, pageKey, saveNow, cancelPendingSave } from './history';
 import { resetView, stage } from '../ui/view';
 import { onPageLoaded } from '../story/panel';
+import { pageLoaded, refreshProgress } from './progress';
 
 function restore(n: number, s: Surface): void {
   const saved = store.get(pageKey(n, s.id));
@@ -15,6 +16,7 @@ function restore(n: number, s: Surface): void {
   im.onload = () => {
     if (state.cur !== n || !surfaces.includes(s)) return;
     s.pctx.save(); s.pctx.setTransform(1, 0, 0, 1, 0, 0); s.pctx.drawImage(im, 0, 0); s.pctx.restore();
+    refreshProgress();
   };
   im.src = saved;
 }
@@ -36,5 +38,6 @@ export function loadPage(n: number, quiet = false): void {
   document.querySelectorAll('#dots button').forEach((b, i) => b.classList.toggle('on', i === n));
   resetView();
   onPageLoaded(n);
+  pageLoaded(n);
   if (!quiet) stage.animate([{ opacity: 0.2, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'ease-out' });
 }

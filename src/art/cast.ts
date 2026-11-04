@@ -64,6 +64,13 @@ export const reactions: Record<string, { dur: number; fn: (k: number) => PosePar
   boing: { dur: 0.6, fn: (k) => ({ sx: 1 + 0.2 * sin(k * Math.PI * 3) * (1 - k), sy: 1 - 0.2 * sin(k * Math.PI * 3) * (1 - k) }) },
   shiver: { dur: 0.6, fn: (k) => ({ dx: 8 * sin(k * 70) * (1 - k) }) },
   bow: { dur: 0.9, fn: (k) => ({ rot: 0.28 * sin(k * Math.PI), dy: 6 * sin(k * Math.PI) }) },
+  // reveal flourishes
+  sunspin: { dur: 3, fn: (k) => ({ rot: TAU * 3 * (k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k)) }) },
+  puff: { dur: 1.8, fn: (k) => ({ sx: 1 + 1.4 * sin(k * Math.PI), sy: 1 + 1.4 * sin(k * Math.PI), dy: -70 * k, a: 1 - k * k * k }) },
+  slide: { dur: 2.2, fn: (k) => ({ dx: 170 * sin(k * Math.PI) }) },
+  floatup: { dur: 2.4, fn: (k) => ({ dy: -300 * k, dx: 30 * sin(k * TAU * 1.5), rot: 0.3 * sin(k * TAU * 2), a: 1 - k * k * k, sx: 1 + 0.5 * sin(k * Math.PI), sy: 1 + 0.5 * sin(k * Math.PI) }) },
+  lap: { dur: 2, fn: (k) => ({ dx: 160 * sin(k * TAU), dy: -60 * (1 - Math.cos(k * TAU)), rot: 0.4 * sin(k * TAU) }) },
+  burstout: { dur: 1.8, fn: (k) => ({ dy: -240 * k, dx: 40 * sin(k * TAU), a: 1 - k * k, sx: 1 + 0.6 * k, sy: 1 + 0.6 * k }) },
   dash: { dur: 0.7, fn: (k) => ({ dx: 70 * sin(k * Math.PI), rot: 0.5 * sin(k * Math.PI), sx: 1 + 0.1 * sin(k * Math.PI) }) },
 };
 
