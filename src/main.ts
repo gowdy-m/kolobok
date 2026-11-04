@@ -10,6 +10,7 @@ import { bindControls } from './ui/controls';
 import { layout, watchLayout } from './ui/view';
 import { initReveal } from './fx/reveal';
 import { bindGames } from './games';
+import { bindDrawer } from './ui/drawer';
 
 state.inside = store.get('kolobok-inside') !== 'off';
 state.soundOn = store.get('kolobok-sound') !== 'off';
@@ -21,6 +22,7 @@ if (store.get('kolobok-side') === 'closed') setSide(false);
 tog?.addEventListener('click', () => setSide(app?.classList.contains('side-closed') ?? false));
 
 bindControls();
+bindDrawer();
 initReveal();
 bindInput();
 bindGames();

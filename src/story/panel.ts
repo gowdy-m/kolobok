@@ -92,6 +92,7 @@ function complete(): void {
 export function openStory(): void {
   const ch = chapters[state.cur]; if (!ch) return;
   page = state.cur; queue = ch.beats; idx = 0; choice = ch.choice ?? null;
+  document.getElementById('fabstory')?.classList.remove('new');
   show(); render();
 }
 
@@ -103,7 +104,11 @@ export function onPageLoaded(n: number): void {
   window.clearTimeout(openTimer);
   hide();
   document.querySelectorAll('#stage .bubble').forEach((b) => b.remove());
+  const fab = document.getElementById('fabstory');
+  fab?.classList.remove('new');
   if (data.done.includes(n) || !chapters[n]) return;
+  // On phones a drawer popping open on every page is in the way, so the Story button just glows.
+  if (matchMedia('(max-width:699px)').matches) { fab?.classList.add('new'); return; }
   openTimer = window.setTimeout(() => { if (t === token && state.cur === n) openStory(); }, 700);
 }
 
