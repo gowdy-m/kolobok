@@ -1,4 +1,5 @@
 import { $, state } from '../config';
+import { closeDrawer } from '../ui/drawer';
 import { bestStars, closeGame, openGame, starText, type GameDef } from './engine';
 import { crumbsGame } from './crumbs';
 import { rollGame } from './roll';
@@ -24,6 +25,7 @@ export function bindGames(): void {
   const btn = $<HTMLButtonElement>('#gbtn');
   btn.onclick = () => {
     const def = games[state.cur]; if (!def || state.turning) return;
+    closeDrawer();
     openGame(state.cur, def, refresh);
   };
   // The page title changes whenever a page is shown: keep the button in step with it.

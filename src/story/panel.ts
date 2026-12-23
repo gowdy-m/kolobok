@@ -6,6 +6,7 @@ import { say } from '../fx/speech';
 import { talk } from '../audio';
 import { layout } from '../ui/view';
 import { chapters, type Beat, type Choice, type Picks } from './story';
+import { beatText } from './text';
 
 const KEY = 'kolobok-story';
 interface Saved { picks: Picks; done: number[] }
@@ -51,7 +52,7 @@ function hide(): void {
 
 function render(): void {
   const b = queue[idx], who = b.who ?? 'narrator';
-  const text = typeof b.text === 'function' ? b.text(data.picks) : b.text;
+  const text = beatText(b, data.picks);
   const label = $('#storywho'); label.textContent = NAMES[who] ?? who; label.dataset.who = who;
   $('#storytext').textContent = text;
   $('#storychoices').innerHTML = '';
@@ -126,7 +127,7 @@ export function bindStory(): void {
   $('#storyclose').onclick = closeStory;
   $('#storyread').onclick = () => {
     readAloud = !readAloud; store.set('kolobok-read', readAloud ? 'on' : 'off'); updateRead();
-    if (readAloud) { const b = queue[idx]; if (b) speak(b.who ?? 'narrator', typeof b.text === 'function' ? b.text(data.picks) : b.text); } else stopSpeech();
+    if (readAloud) { const b = queue[idx]; if (b) speak(b.who ?? 'narrator', beatText(b, data.picks)); } else stopSpeech();
   };
   $('#storybtn').onclick = () => { if (isOpen()) closeStory(); else openStory(); };
 }

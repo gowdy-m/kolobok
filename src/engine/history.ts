@@ -2,6 +2,9 @@ import { state } from '../config';
 import { store } from '../storage';
 import { checkProgress } from './progress';
 import { bg, surfaces, type Surface } from './layers';
+import { pageKey } from './pageKey';
+
+export { pageKey };
 
 const MAX_UNDO = 8;
 interface Snap { s: Surface; data: ImageData }
@@ -10,8 +13,6 @@ let listener: (canUndo: boolean) => void = () => {};
 let saveTimer = 0;
 
 export const onUndoChange = (fn: (canUndo: boolean) => void) => { listener = fn; };
-export const pageKey = (n: number, id = 'bg') => (id === 'bg' ? `kolobok-page-${n}` : `kolobok-page-${n}-${id}`);
-
 const snap = (s: Surface): Snap => ({ s, data: s.pctx.getImageData(0, 0, s.paint.width, s.paint.height) });
 
 /** Remember how one surface (default: the page) looks, so it can be undone. Pass several to undo them together. */

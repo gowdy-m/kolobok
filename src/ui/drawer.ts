@@ -46,3 +46,8 @@ export function bindDrawer(): void {
   addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   addEventListener('resize', () => { if (!narrow()) app.classList.remove('drawer-open', 'drawer-paint', 'drawer-story'); });
 }
+
+/** Hide the phone tools drawer so a full-screen overlay (mini-game) is not covered. */
+export function closeDrawer(): void {
+  document.querySelector('.app')?.classList.remove('drawer-open');
+}
