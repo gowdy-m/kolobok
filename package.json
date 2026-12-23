@@ -3,14 +3,23 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Kolobok's Great Escape: a colouring web app for Oksi, from Foxik",
+  "description": "Kolobok's Great Escape: an interactive colouring book of the Russian folk tale, with story choices and mini-games.",
+  "license": "MIT",
+  "author": "Gowdhaman Mourougayane",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gowdy-m/kolobok.git"
+  },
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
     "typescript": "5.6.3",
-    "vite": "5.4.11"
+    "vite": "6.4.6",
+    "vitest": "4.1.12"
   }
 }

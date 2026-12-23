@@ -1,9 +1,9 @@
 import { W, H, state } from '../config';
 import { store } from '../storage';
 import { sprites, surfaces, type Surface } from './layers';
+import { parseDoneList, THRESHOLD } from './done';
 
-/** Share of the page's fillable area that has to be coloured for the page to count as finished. */
-export const THRESHOLD = 0.75;
+export { THRESHOLD };
 const MIN_AREA = 600;
 const DONE_KEY = 'kolobok-done';
 
@@ -27,10 +27,7 @@ export const onProgress = (fn: ProgressFn): void => { progressFns.push(fn); };
 export const onPageLoaded = (fn: (page: number) => void): void => { loadFns.push(fn); };
 
 export function doneList(): number[] {
-  try {
-    const v: unknown = JSON.parse(store.get(DONE_KEY) ?? '[]');
-    return Array.isArray(v) ? v.filter((n): n is number => typeof n === 'number') : [];
-  } catch { return []; }
+  return parseDoneList(store.get(DONE_KEY));
 }
 export const isDone = (n: number): boolean => doneList().includes(n);
 export function markDone(n: number): void {

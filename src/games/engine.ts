@@ -3,6 +3,9 @@ import { sprites } from '../engine/layers';
 import { store } from '../storage';
 import { tone, unlockAudio } from '../audio';
 import { fallbackKolobok, label, type Snap } from './draw';
+import { clampStars, parseStarMap, starText } from './stars';
+
+export { starText };
 
 /** Games are drawn on a fixed 400 x 640 canvas that is scaled to fit the screen. */
 export const GW = 400;
@@ -48,15 +51,12 @@ export function snapSprite(id: string): Snap | null {
 
 // ---- best stars -------------------------------------------------------------------------------
 const KEY = 'kolobok-stars';
-function readStars(): Record<string, number> {
-  try { const v: unknown = JSON.parse(store.get(KEY) ?? '{}'); return v && typeof v === 'object' ? (v as Record<string, number>) : {}; } catch { return {}; }
-}
+function readStars(): Record<string, number> { return parseStarMap(store.get(KEY)); }
 export const bestStars = (page: number): number => readStars()[String(page)] ?? 0;
 function saveBest(page: number, n: number): void {
   const all = readStars(); if ((all[String(page)] ?? 0) >= n) return;
   all[String(page)] = n; store.set(KEY, JSON.stringify(all));
 }
-export const starText = (n: number): string => (n > 0 ? '★'.repeat(n) + '☆'.repeat(3 - n) : '');
 
 // ---- particles --------------------------------------------------------------------------------
 interface P { x: number; y: number; vx: number; vy: number; life: number; size: number; c: string; spin: number }
@@ -83,7 +83,7 @@ export function openGame(page: number, def: GameDef, onClose: () => void): void 
   const api: GameApi = {
     W: GW, H: GH, ctx: cx, reduce: reduceMotion,
     hud: (s) => { hudEl.textContent = s; },
-    finish(stars, line) { if (!ended) { ended = true; window.setTimeout(() => { if (game && running === handle) showResult(Math.max(1, Math.min(3, Math.round(stars))), line); }, reduceMotion ? 100 : 700); } },
+    finish(stars, line) { if (!ended) { ended = true; window.setTimeout(() => { if (game && running === handle) showResult(clampStars(stars), line); }, reduceMotion ? 100 : 700); } },
     snap: snapSprite,
     kolobok: () => snapSprite('kolobok') ?? fallbackKolobok(),
     burst(x, y, n = 14, colours = ['#fff', '#f2b947', '#f28b82', '#a8d672']) {
